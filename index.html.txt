@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>March Power Calculator</title>
+<style>
+  body{font-family: Arial, sans-serif; background:#121212; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; margin:0;}
+  h1{color:#00ff99;}
+  .container{background:#1e1e1e; padding:20px; border-radius:10px; box-shadow:0 0 15px rgba(0,255,153,0.3);}
+  input{width:100px; padding:8px; margin:5px; border-radius:5px; border:none; text-align:center;}
+  button{padding:10px 20px; margin-top:10px; border:none; border-radius:5px; background:#00ff99; color:#000; font-weight:bold; cursor:pointer;}
+  button:hover{background:#00cc77;}
+  #result{margin-top:15px; font-size:18px; font-weight:bold; color:#00ff99;}
+</style>
+</head>
+<body>
+  <h1>March Power Calculator</h1>
+  <div class="container">
+    <label>Tech CP: <input id="tech" placeholder="e.g., 33m"></label><br>
+    <label>Hero CP: <input id="hero" placeholder="e.g., 60m"></label><br>
+    <label>Vehicle CP: <input id="vehicle" placeholder="e.g., 18m"></label><br>
+    <button onclick="calculate()">Calculate</button>
+    <div id="result"></div>
+  </div>
+
+<script>
+function parseInput(str){
+  if(!str) return NaN;
+  str = str.trim().toLowerCase();
+  let factor = 1;
+  if(str.endsWith("m")){factor=1; str=str.slice(0,-1);}
+  else if(str.endsWith("k")){factor=0.001; str=str.slice(0,-1);}
+  let num = parseFloat(str);
+  return isNaN(num)?NaN:num*factor;
+}
+
+function mp(f,g,h){
+  let v=-97.7928272221371-1.027717*f-1.185885*g-0.108414*h
+        +1.435105*f**2+1.32718*f*g-9.670829*f*h-1.522293*g**2
+        +8.554409*g*h-4.893024*h**2+0.008094*f**3+0.051832*f**2*g
+        -0.29292*f**2*h-0.106974*f*g**2+0.47287*f*g*h-0.009183*f*h**2
+        -0.020939*g**3+0.446565*g**2*h-2.044024*g*h**2+2.248802*h**3;
+  return Math.max(0,v);
+}
+
+function calculate(){
+  let f = parseInput(document.getElementById("tech").value);
+  let g = parseInput(document.getElementById("hero").value);
+  let h = parseInput(document.getElementById("vehicle").value);
+  
+  if(!isFinite(f)||f<0||!isFinite(g)||g<0||!isFinite(h)||h<0){
+    document.getElementById("result").textContent = "Invalid values!";
+    return;
+  }
+
+  let v = mp(f,g,h);
+  document.getElementById("result").textContent = "📊 March Power → " + v.toLocaleString('en-US');
+}
+</script>
+</body>
+</html>
